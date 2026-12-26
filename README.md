@@ -9,17 +9,26 @@
 <p align="center">
   <a href="https://github.com/h1077/BossJob-Helper/releases/download/v1.3.0/boss-extension.1.3.0.zip"><strong>下载插件 v1.3.0</strong></a> ·
   <a href="#安装与更新">安装与更新</a> ·
-  <a href="https://github.com/h1077/BossJob-Helper/releases/tag/v1.3.0">更新说明</a> ·
-  <a href="https://github.com/h1077/BossJob-Helper/issues">反馈问题</a>
+  <a href="CHANGELOG.md">更新记录</a> ·
+  <a href="https://github.com/h1077/BossJob-Helper/issues/new/choose">反馈问题</a>
 </p>
 
 **适用于 Edge 和 Chrome。** 扩展可独立运行，无需安装桌面端、Python 或 Node.js。AI 功能需要自备服务商的 API Key。
 
 第一次使用，建议先点 **试运行 3 个岗位（不发送）**。看过岗位和招呼语后，再决定由自己勾选，还是按筛选条件自动投递。
 
+[常见问题](docs/FAQ.md) · [同一份简历，三种招呼语](docs/AI-EXAMPLES.md) · [数据与权限](PRIVACY.md)
+
+![24 秒演示，从设置投递目标、排序和预览，到挑选岗位、启动投递并核对结果](docs/images/walkthrough.gif)
+
+> 演示由 v1.3.0 扩展界面截图编排而成。简历、公司、岗位、投递结果、背调内容和职位页背景均为示例，未实际发送。
+
+<details>
+<summary>展开查看完整的岗位任务面板</summary>
+
 ![岗位任务面板，左侧管理简历，右侧设置岗位、城市、完整投递目标和执行方式](docs/images/task.png)
 
-> 本页界面均来自 v1.3.0 扩展。简历、公司、岗位、投递结果、背调内容和职位页背景均为演示数据。
+</details>
 
 ## 安装与更新
 
@@ -42,6 +51,8 @@
 
 > [!IMPORTANT]
 > 「开始自动投递」和「投递选中岗位」会启动真实投递。发送前请核对简历与筛选条件。图片简历和 BOSS 附件简历分别设置，导入的简历文字用于匹配和生成内容。
+
+想了解招呼语怎么随岗位变化？[看同一段工厂项目经历如何分别用于开发、售前和交付](docs/AI-EXAMPLES.md)。
 
 ## 怎样筛选和挑选岗位
 
@@ -97,6 +108,8 @@
 - **更换电脑**　在「AI 服务 → 本地配置备份」导出设置。备份含简历文字和图片，不含 API Key 和投递记录。恢复后需重新核对密钥，定时计划默认保持关闭。
 - **遇到异常**　在「日志」查看运行过程和技术详情。需要复现时可以开启「测试记录」，标记问题发生的时刻，再结束并导出 JSON。分享前请检查敏感信息，不要公开密钥、简历、聊天原文或配置备份。
 - **页面或登录异常**　出现登录、验证或平台额度提示时，先查看 BOSS 页面。请遵守平台规则，谨慎使用自动发送功能。
+
+[图片未确认、自动回复与升级排查](docs/FAQ.md) · [权限用途与数据清除](PRIVACY.md) · [报告故障、提建议或咨询](https://github.com/h1077/BossJob-Helper/issues/new/choose)
 
 ## 源码与许可
 
