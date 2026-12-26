@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "Boss海投助手",
+  "version": "1.3.0",
+  "description": "BOSS直聘智能投递助手：自动搜索、AI匹配、定制招呼语、跨页面自动投递",
+  "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": { "default_title": "打开或关闭 Boss海投助手" },
+  "permissions": ["storage", "tabs", "scripting", "alarms"],
+  "host_permissions": [
+    "http://localhost:5001/*",
+    "*://*.zhipin.com/*",
+    "*://zhipin.com/*",
+    "https://api.deepseek.com/*",
+    "https://api.openai.com/*",
+    "https://api.siliconflow.cn/*",
+    "https://ark.cn-beijing.volces.com/*",
+    "https://spark-api-open.xf-yun.com/*"
+  ],
+  "background": { "service_worker": "src/background.js" },
+  "content_scripts": [
+    {
+      "matches": ["*://*.zhipin.com/web/geek/chat*"],
+      "js": ["src/chat-identity-main.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.zhipin.com/*", "*://zhipin.com/*"],
+      "js": ["src/overlay-host.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["*://*.zhipin.com/web/geek/job*"],
+      "js": ["src/selectors.js", "src/job-details.js", "src/job-page-tools.js", "src/send-policy.js", "src/headhunter-policy.js", "src/platform-response-policy.js", "src/delivery-transport.js", "src/content-search.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://*.zhipin.com/job_detail/*", "*://zhipin.com/job_detail/*", "*://*.zhipin.com/web/geek/recommend*"],
+      "js": ["src/selectors.js", "src/job-details.js", "src/job-page-tools.js", "src/chat-assistant-panel.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["*://*.zhipin.com/web/geek/chat*"],
+      "js": ["src/selectors.js", "src/auto-reply-policy.js", "src/realtime-message-policy.js", "src/chat-assistant.js", "src/chat-assistant-panel.js", "src/conversation-strategy.js", "src/feedback-events.js", "src/resume-attachment.js", "src/content-chat.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "matches": ["*://*.zhipin.com/*", "*://zhipin.com/*"],
+      "resources": ["src/sidepanel.html"]
+    }
+  ]
+}

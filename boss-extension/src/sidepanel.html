@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Boss 投递助手</title><script src="embedded-mode.js"></script><link rel="stylesheet" href="sidepanel.css"></head>
+<body>
+<header class="header"><div class="header-brand"><span class="mark"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M21 3 3 10l7 3 3 8 8-18ZM10 13 21 3"/></svg></span><h1>Boss海投助手</h1></div><div class="header-actions"><button type="button" id="configSaveStatus" class="save-status" aria-live="polite" disabled>正在读取配置…</button><button type="button" id="panelCompactToggle" class="panel-compact-toggle" aria-expanded="true" aria-controls="panelWorkspace" title="收起次要设置，保留运行和岗位挑选"><span class="panel-compact-chevron" aria-hidden="true">⌃</span><span id="panelCompactLabel">收起</span></button>
+    <button type="button" class="icon-button" title="收起为进度条" aria-label="收起为进度条" data-panel="collapse"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M5 12h14"/></svg>收起</button><button type="button" class="icon-button" title="隐藏助手" aria-label="隐藏助手" data-panel="hide"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </div></header>
+  <div id="miniPanel" hidden>
+    <div><button data-panel="expand"><span class="mark"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M21 3 3 10l7 3 3 8 8-18ZM10 13 21 3"/></svg></span><b id="miniTitle"></b><span id="miniCount"></span></button>
+      <button id="miniPause" class="icon-button" hidden><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M8 5v14m8-14v14"/></svg><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M6 4v16l13-8L6 4Z"/></svg></button><button type="button" class="icon-button" title="展开助手" aria-label="展开助手" data-panel="expand"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button><button type="button" class="icon-button" title="隐藏助手" aria-label="隐藏助手" data-panel="hide"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+    <progress id="miniMeter" max="100"></progress><p id="miniNote"></p>
+  </div>
+<main id="panelWorkspace">
+  <section class="card runtime-console" id="runtimeCard">
+    <div class="metrics">
+      <button id="dailyMetric" title="查看定时计划与每日上限">今日已确认沟通<span><strong id="todayDeliveryCount">—</strong> 次 <small id="todayDeliveryLimit">等待读取统计</small></span></button>
+      <a href="#runDetailsCard" id="openDeliveryInfo" title="查看过程与结果"><span id="roundCaption">本轮完整投递 ›</span><span><strong id="successCount">0</strong> / <span id="targetCount">—</span></span><span id="runtimeTargetSummary" hidden></span><b id="roundProgress" hidden></b></a>
+    </div>
+    <div id="scheduleRuntimeStrip" class="schedule-runtime-strip state-waiting" role="status" aria-live="polite" hidden>
+      <span class="schedule-runtime-indicator" aria-hidden="true"></span>
+      <div class="schedule-runtime-copy"><strong id="scheduleRuntimeTitle">定时计划已启用，尚未开始</strong><span id="scheduleRuntimeDetail">正在计算下一次运行时间</span></div>
+      <button type="button" class="btn-sm schedule-runtime-action" id="scheduleRuntimeAction" data-target="settings">查看定时设置</button>
+    </div>
+    <div class="card-b">
+      <div class="runtime-top">
+      <div id="runReadiness" class="run-readiness state-checking unified-run-status" role="status" aria-live="polite"><div class="unified-run-copy"><strong id="runEligibilityTitle">正在检查配置…</strong><span id="runEligibilityDetail">请稍候</span><span id="executorCurrentJob" class="unified-current-job" hidden></span><progress id="runMeter" max="100" hidden></progress><span class="unified-run-meta"><span id="phaseText" hidden>就绪</span><span id="progText"></span></span></div><button type="button" class="btn-sm" id="runEligibilityAction" hidden>去处理</button></div>
+      <div class="runtime-actions">
+      <div id="instantRunPanel"><button type="button" class="btn-secondary dry-run-action" id="btnDryRun">试运行 3 个岗位（不发送）</button><button class="btn-go primary-task-action" id="btnDeliverNow" title="收集、筛选并自动投递">开始自动投递</button></div>
+      <button id="goReview" class="btn-go" hidden>查看待选岗位</button>
+      <button id="returnNow" class="btn-secondary" hidden>返回现在执行</button>
+      <div class="ctrl runtime-controls"><button id="btnPause" disabled>暂停</button><button id="btnStop" disabled>停止本轮</button></div>
+      </div>
+      </div>
+      <p id="runActionFeedback" class="run-action-feedback" role="status" aria-live="polite" hidden></p>
+      <section id="uncertainRecovery" class="uncertain-recovery" aria-labelledby="uncertainRecoveryTitle" hidden><div><strong id="uncertainRecoveryTitle">需要核对上一岗位</strong><p id="uncertainRecoveryDetail">发送结果无法确认，剩余队列已安全暂停。</p><p id="uncertainRecoveryEvidence" class="field-help"></p></div><div class="uncertain-recovery-actions"><button type="button" class="btn-secondary" id="openRecoveryTarget">打开对应会话</button><button type="button" class="btn-sm" id="confirmRecoverySent">我确认已经完成</button><button type="button" class="btn-sm" id="retryRecoveryStep">我确认未完成，重试</button><button type="button" class="mini-btn" id="skipRecoveryJob">跳过当前岗位</button></div></section>
+    </div>
+  </section>
+
+  <nav class="workspace-tabs" id="workspaceTabs" role="tablist" aria-label="Boss 海投助手功能">
+    <button type="button" class="workspace-tab is-active" id="workspaceTabTask" role="tab" aria-selected="true" aria-controls="taskPane" tabindex="0" data-workspace-tab="taskPane"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14q2 0 2 2v10q0 1-2 1H5q-2 0-2-2V9q0-2 2-2ZM8 7V4h8v3M3 12q9 4 18 0M12 13v3"/></svg>岗位任务</span></button>
+    <button type="button" class="workspace-tab" id="workspaceTabReview" role="tab" aria-selected="false" aria-controls="reviewPane" aria-disabled="false" tabindex="-1" data-workspace-tab="reviewPane"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM8 12l3 3 5-6"/></svg>挑选岗位</span><small id="reviewTabBadge">0</small></button>
+    <button type="button" class="workspace-tab" id="workspaceTabDelivery" role="tab" aria-selected="false" aria-controls="runDetailsCard" tabindex="-1" data-workspace-tab="runDetailsCard"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H5v17h14V4h-4M9 3h6v4H9zM9 12h6m-6 4h6"/></svg>投递信息</span></button>
+    <button type="button" class="workspace-tab" id="workspaceTabAssistant" role="tab" aria-selected="false" aria-controls="assistantPane" tabindex="-1" data-workspace-tab="assistantPane"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11a9 8 0 0 1-12 7.6L4 21l1-5A9 8 0 1 1 21 11ZM8 11h.1m3.9 0h.1m4 0h.1"/></svg>AI 沟通</span></button>
+    <button type="button" class="workspace-tab" id="workspaceTabFilters" role="tab" aria-selected="false" aria-controls="filtersPane" tabindex="-1" data-workspace-tab="filtersPane"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11M9 4v4m9 2v4M6 16v4"/></svg>高级筛选</span></button>
+    <button type="button" class="workspace-tab" id="workspaceTabAi" role="tab" aria-selected="false" aria-controls="aiPane" tabindex="-1" data-workspace-tab="aiPane"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7v8l9-13h-7z"/></svg>AI 服务</span></button>
+    <button type="button" class="workspace-tab" id="workspaceTabLogs" role="tab" aria-selected="false" aria-controls="logsPane" tabindex="-1" data-workspace-tab="logsPane"><span><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l4 2"/></svg>日志</span></button>
+  </nav>
+
+  <div id="workArea">
+  <div class="workspace-stage">
+  <div class="workspace-pane is-active" id="taskPane" role="tabpanel" aria-labelledby="workspaceTabTask">
+  <ol class="run-steps" id="runSteps" hidden></ol>
+  <section class="card job-presets" aria-labelledby="jobPresetsTitle"><div class="card-h"><span id="jobPresetsTitle">常用方案</span></div><div class="card-b">
+    <div class="workflow-controls"><label><select aria-label="已存方案" id="jobPresetSelect"><option value="">选择方案</option></select></label><button type="button" class="btn-sm" id="applyJobPreset">应用方案</button></div>
+    <div class="workflow-controls"><label><input aria-label="方案名称" id="jobPresetName" type="text" maxlength="80" placeholder="方案名称"></label><button type="button" class="btn-sm" id="saveJobPreset">保存新方案</button><button type="button" class="btn-sm" id="updateJobPreset" disabled>更新当前方案</button><button type="button" class="btn-sm" id="copyJobPreset" disabled>另存为新方案</button></div>
+    <p id="jobPresetStatus" class="field-help" role="status" aria-live="polite"></p>
+
+  </div></section>
+  <section class="card config-card quick-apply-card" id="quickApplyCard">
+    <div class="task-column personal-details">
+    <div class="task-section resume-task-section" id="publishedResumeCard">
+      <div class="task-section-head"><div><strong><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H5V3Zm7 0v6h6M8 13h8m-8 4h6"/></svg>个人资料</strong></div><span id="resumeContentBadge" class="resume-section-status state-empty">未导入</span></div>
+      <div class="cv-row"><p id="resumeContentStatus" class="field-help" role="status">尚未导入简历内容。</p>
+      <div class="resume-primary-actions"><button type="button" class="btn-primary" id="openResumeImport">导入简历</button><button type="button" class="btn-secondary" id="viewResumeOriginal" hidden>查看原文</button></div></div>
+      <div id="resumeAnalysisArea" class="resume-analysis-area" hidden>
+        <div class="task-section-head"><strong>让招呼语更贴合岗位</strong><button type="button" class="btn-secondary" id="analyzeResumeBtn">分析简历</button></div>
+        <p class="field-help">将简历原文发送给已配置的 AI 服务，可能产生用量费用。从简历中归纳相关经历，帮助生成招呼语。分析一次，同份简历后续复用。未分析也可投递。</p>
+        <p id="resumeAnalysisSummary" class="field-help"></p><p id="resumeAnalysisStatus" class="field-help" role="status" aria-live="polite">待分析</p>
+        <button type="button" class="btn-sm" id="resumeAnalysisSettings" hidden>打开 AI 服务设置</button>
+        <div id="resumeReportActions" class="resume-primary-actions" hidden><button type="button" class="btn-secondary" id="viewResumeReport">查看分析</button><button type="button" class="mini-btn" id="reanalyzeResumeBtn">重新分析</button></div>
+      </div>
+      <dialog id="resumeImportDialog" class="resume-dialog" aria-labelledby="resumeImportTitle"><div class="resume-dialog-head"><h2 id="resumeImportTitle">导入 / 更换简历</h2><button type="button" class="mini-btn" data-close-resume-dialog="resumeImportDialog" aria-label="关闭简历导入窗口">关闭</button></div><label for="resumeTextInput">简历纯文本</label><textarea id="resumeTextInput" rows="10" placeholder="粘贴简历原文，或导入 MD / TXT 文件"></textarea><p class="field-help">编辑后自动保存在本机扩展中。执行 AI 分析、岗位匹配或生成消息时，相关资料会发送给已配置的 AI 服务。</p><div class="resume-dialog-footer"><button type="button" class="btn-secondary" id="importResumeTextBtn">导入 MD / TXT</button><button type="button" class="btn-primary" id="closeResumeImport">完成</button></div><input type="file" id="resumeTextFileInput" accept=".md,.txt,text/markdown,text/plain" hidden></dialog>
+      <dialog id="resumeOriginalDialog" class="resume-dialog" aria-labelledby="resumeOriginalTitle"><div class="task-section-head"><h2 id="resumeOriginalTitle">简历原文</h2><button type="button" class="btn-sm" data-close-resume-dialog="resumeOriginalDialog">关闭</button></div><pre id="resumeOriginalText"></pre></dialog>
+      <dialog id="resumeReportDialog" class="resume-dialog" aria-labelledby="resumeReportTitle"><div class="task-section-head"><h2 id="resumeReportTitle">简历分析结果</h2><button type="button" class="btn-sm" data-close-resume-dialog="resumeReportDialog">关闭</button></div><p class="field-help">能力结论与代表依据；生成招呼语时按岗位参考，原始简历仍是事实依据。</p><div id="resumeReportBody"></div></dialog>
+    </div>
+    <div class="task-section">
+      <button type="button" class="mini-btn" id="manageLegacyResume" hidden>管理已有自定义内容</button>
+      <dialog id="personalExtraDetails" class="resume-dialog" aria-labelledby="legacyResumeTitle"><div class="task-section-head"><h2 id="legacyResumeTitle">已有自定义内容</h2><button type="button" class="btn-sm" id="closeLegacyResume">完成</button></div><label for="aiRole">简历之外的补充</label><p class="field-help">用于岗位匹配、招呼语和自动回复。</p><textarea id="aiRole" rows="3"></textarea><label for="smartGreetingPrompt">招呼语写作偏好</label><p class="field-help">只调整招呼语的表达方式；留空使用默认要求。</p><textarea id="smartGreetingPrompt" rows="2"></textarea><button type="button" class="mini-btn" id="clearLegacyResume">清空已有内容</button><p id="legacyResumeStatus" class="field-help" role="status"></p></dialog>
+      <div class="toggle-row compact"><span>自动发送附件简历</span><label class="switch"><input type="checkbox" id="useAutoSendResume"><span class="slider"></span></label></div>
+      <p class="field-help">使用 BOSS 中的附件简历，与下方图片简历分别设置。</p>
+      <section id="imageResumeConfig" class="image-resume-config" aria-labelledby="imageResumeTitle">
+        <div class="task-section-head"><strong id="imageResumeTitle">图片简历</strong><button type="button" class="btn-secondary" id="addImageBtn" disabled>选择图片</button></div>
+        <input type="file" id="imageResumeInput" accept="image/*" multiple hidden>
+        <div class="toggle-row compact"><label for="useAutoSendImageResume">投递时自动发送</label><label class="switch"><input type="checkbox" id="useAutoSendImageResume" disabled><span class="slider"></span></label></div>
+        <p id="imageResumeSummary" class="field-help">正在读取图片设置…</p>
+        <div id="imageResumeList" class="image-resume-list"></div>
+        <p id="imageResumeStatus" class="field-help" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    </div>
+    <div class="task-column current-delivery">
+    <div class="task-section">
+      <div class="task-section-head"><div><strong><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 3 10l7 3 3 8 8-18ZM10 13 21 3"/></svg>本轮投递</strong></div><button type="button" class="btn-sm" id="goSchedule">定时计划</button></div>
+      <label for="keyword">岗位关键词 <em>必填</em></label><input type="text" id="keyword" placeholder="如：会计、行政专员、机械工程师">
+      <div class="core-field-grid"><div><label for="city">工作城市</label><input type="text" id="city" placeholder="如：深圳"><p id="searchScaleHint" class="field-help">未填写时按全国搜索</p></div><div><label for="count">本轮完整投递目标</label><input type="number" id="count" value="100" min="1" max="200" step="10"><p id="collectionEstimate" class="field-help">目标完整投递 100 个岗位；跳过后继续补充，搜索用尽或额度不足时说明原因</p></div></div>
+    </div>
+    <div class="task-section run-choice-section">
+      <div class="task-section-head"><div><strong>执行方式</strong></div></div>
+      <div class="segmented-control task-mode-control" role="radiogroup" aria-label="投递时间"><label><input type="radio" name="taskRunMode" id="runModeNow" value="now" checked><span>现在执行</span></label><label><input type="radio" name="taskRunMode" id="runModeSchedule" value="schedule"><span>定时执行</span></label></div>
+      <p class="field-help">即时与定时分别设置执行方式；切换这里不会停用已保存的定时计划。</p><fieldset class="flow-mode-list" id="instantFlowModeList"><legend>收集后</legend><label><input type="radio" name="instantFlowMode" value="deliver" checked><span><b>自动投递</b><small>筛选、生成招呼语后直接投递</small></span></label><label><input type="radio" name="instantFlowMode" value="review"><span><b>由我挑选</b><small>选好岗位后一次点击投递</small></span></label></fieldset>
+      <button type="button" id="filterShortcut">筛选条件 <small id="filterBrief"></small> ›</button>
+    </div>
+    </div>
+  </section>
+
+  <p class="field-help">筛选设置在下次收集时生效；招呼语、模型及附件设置在开始或恢复投递时读取。</p>
+    <p class="field-help preset-note">方案手动保存，临时调整不会覆盖已存方案。只应用岗位、城市、薪资、福利、招聘者活跃度和猎头设置，不启动任务、不重筛已有队列。定时计划保持不变；下次定时收集会使用这些共用筛选条件。</p>
+  <section class="card delivery-schedule-card" id="deliveryScheduleCard" hidden>
+    <div class="card-h delivery-schedule-heading"><span>定时投递</span><span id="scheduleConfigSaveState" class="section-summary state-saved" role="status">未配置</span><span id="deliveryScheduleBadge" class="resume-section-status state-empty">未配置</span></div>
+    <div class="card-b"><input type="checkbox" id="deliveryScheduleEnabled" hidden>
+      <div id="deliveryScheduleStatus" class="delivery-schedule-status state-empty" role="status" aria-live="polite"><strong>尚未设置定时投递</strong><span>设置时间段和执行日后保存即可。</span></div>
+      <section id="schedulePlanCenter" class="schedule-plan-center" aria-label="定时计划中心"><div><span>计划状态</span><strong id="schedulePlanEnabled">未启用</strong></div><div><span>下次运行</span><strong id="schedulePlanNext">尚未安排</strong></div><div><span>执行方式</span><strong id="schedulePlanMode">收集后待挑选</strong></div><div><span>今日额度</span><strong id="schedulePlanToday">0/0</strong></div><div class="schedule-plan-wide"><span>上次运行</span><strong id="schedulePlanLast">尚无运行记录</strong></div><div class="schedule-plan-wide"><span>运行条件</span><strong id="schedulePlanRequirement">浏览器需保持运行，BOSS 需保持登录</strong></div><div class="schedule-plan-wide"><span>当前阻塞</span><strong id="schedulePlanBlocker">无阻塞</strong></div></section>
+      <div class="schedule-form-section"><div class="section-title-row"><h2>目标岗位</h2><button type="button" class="mini-btn" id="addDeliveryScheduleGroup">＋ 添加</button></div><div id="deliveryScheduleGroups" class="schedule-group-list"></div><p class="field-help">各岗位组分别按成功投递目标执行；保留原数值，跳过后继续补充。</p></div>
+      <div class="schedule-form-section"><div class="section-title-row"><h2>投递时间段</h2><button type="button" class="mini-btn" id="addDeliveryScheduleWindow">＋ 添加时段</button></div><input type="hidden" id="deliveryScheduleWindows" value="09:00-11:30&#10;14:00-17:30"><div id="deliveryScheduleWindowRows" class="schedule-window-list" aria-label="投递时间段"><div class="schedule-window-row"><label><span>开始时间</span><input class="schedule-window-start" type="time" step="300" value="09:00" aria-label="第 1 个时段开始时间"></label><span class="schedule-window-separator" aria-hidden="true">至</span><label><span>结束时间</span><input class="schedule-window-end" type="time" step="300" value="11:30" aria-label="第 1 个时段结束时间"></label><button type="button" class="mini-btn schedule-window-remove" aria-label="删除第 1 个时间段">×</button></div><div class="schedule-window-row"><label><span>开始时间</span><input class="schedule-window-start" type="time" step="300" value="14:00" aria-label="第 2 个时段开始时间"></label><span class="schedule-window-separator" aria-hidden="true">至</span><label><span>结束时间</span><input class="schedule-window-end" type="time" step="300" value="17:30" aria-label="第 2 个时段结束时间"></label><button type="button" class="mini-btn schedule-window-remove" aria-label="删除第 2 个时间段">×</button></div></div>
+        <label>执行日</label><div class="schedule-day-list" id="deliveryScheduleDays"><label><input type="checkbox" value="1">周一</label><label><input type="checkbox" value="2">周二</label><label><input type="checkbox" value="3">周三</label><label><input type="checkbox" value="4">周四</label><label><input type="checkbox" value="5">周五</label><label><input type="checkbox" value="6">周六</label><label><input type="checkbox" value="7">周日</label></div>
+      </div>
+      <div class="schedule-form-grid"><label><span>工具每日上限</span><input type="number" id="deliveryScheduleDailyLimit" min="1" max="500" value="150"></label><label><span>随机偏移（分钟）</span><input type="number" id="deliveryScheduleJitter" min="0" max="30" value="5"></label></div>
+      <fieldset class="schedule-mode-list"><legend>收集后</legend><label><input type="radio" name="deliveryScheduleMode" value="review"><span><b>由我挑选</b><small>选好岗位后一次点击投递</small></span></label><label><input type="radio" name="deliveryScheduleMode" value="deliver" checked><span><b>自动投递</b><small>筛选通过后直接投递</small></span></label></fieldset>
+      <div class="delivery-schedule-actions"><button type="button" class="btn-go" id="saveDeliverySchedule">保存并启用定时投递</button><button type="button" class="btn-sm" id="stopDeliveryScheduleToday">停止今日计划</button></div>
+    </div>
+  </section>
+  </div>
+
+  <div class="workspace-pane" id="reviewPane" role="tabpanel" aria-labelledby="workspaceTabReview" hidden>
+    <section class="card" id="reviewCard">
+      <header class="review-heading">
+        <h2>挑选岗位 <span id="reviewCount" class="section-summary">0 个岗位</span></h2>
+        <label><input type="checkbox" id="selAll" checked> 全选当前结果</label>
+      </header>
+      <section id="reviewEmptyState" class="review-empty-state">
+        <strong>尚无可挑选岗位</strong><p>在投递页选择“由我挑选”并开始收集，岗位会显示在这里。</p>
+        <button type="button" class="btn-sm" id="reviewEmptyAction">返回投递</button>
+      </section>
+      <section id="dryRunNotice" class="dry-run-notice" hidden>
+        <strong>试运行已完成，没有发送任何内容</strong><p>招呼语基于卡片资料，投递前才判断完整 JD 是否适配。</p>
+      </section>
+      <div class="workflow-controls" id="reviewFindControls">
+        <input type="search" id="reviewSearch" placeholder="搜索岗位或公司" aria-label="搜索岗位或公司">
+        <select id="reviewSort" aria-label="显示顺序"><option value="original">原顺序（公司分组）</option><option value="salary-desc">月薪下限从高到低</option><option value="salary-asc">月薪下限从低到高</option></select>
+      </div>
+      <div id="reviewList" class="review-list" hidden></div>
+      <footer class="review-actions" id="reviewActions" hidden>
+        <p class="field-help" id="reviewSelectionSummary" role="status" aria-live="polite">已选 0 个</p>
+        <button class="btn-go" id="btnDeliver">投递选中岗位</button>
+      </footer>
+    </section>
+  </div>
+
+  <div class="workspace-pane" id="assistantPane" role="tabpanel" aria-labelledby="workspaceTabAssistant" hidden>
+  <section class="card config-card" data-section="delivery" id="autoReplyCard">
+    <button type="button" class="card-h open" data-toggle="applyCfg" aria-expanded="true" aria-controls="applyCfg"><span>AI 沟通助手</span><span class="card-head-actions"><span id="deliverySectionStatus" class="section-summary">已关闭</span><span id="operationsSummary" class="section-summary">暂无操作</span><span class="chev">▾</span></span></button>
+    <div class="card-b" id="applyCfg">
+      <div class="config-group"><h2>回复方式</h2><input type="checkbox" id="autoReply" hidden aria-hidden="true"><fieldset class="reply-mode-control" aria-label="AI 回复方式"><label><input type="radio" name="autoReplyMode" value="off" checked><span><b>关闭</b><small>不生成回复</small></span></label><label><input type="radio" name="autoReplyMode" value="draft"><span><b>只生成草稿</b><small>由你确认发送</small></span></label><label><input type="radio" name="autoReplyMode" value="auto_routine"><span><b>自动回复</b><small>按已有资料回答</small></span></label></fieldset><p class="field-help reply-scope-note">仅在 BOSS 聊天页打开时生效。按简历与补充说明自动回答；需要你作出新决定的事项集中提醒。</p><div id="autoReplyConfig" class="dependent-panel" hidden><div id="autoReplyModelPolicy" class="field-help" role="status" aria-live="polite">模型能力将在配置完成后显示</div><label>沟通风格</label><div class="strategy-row"><label class="strategy-card" id="stratAggressive"><input type="radio" name="strategy" value="aggressive"><b>积极推进</b><span>自然询问下一步</span></label><label class="strategy-card active" id="stratBalanced"><input type="radio" name="strategy" value="balanced" checked><b>自然沟通</b><span>直接回答问题</span></label><label class="strategy-card" id="stratConservative"><input type="radio" name="strategy" value="conservative"><b>先了解清楚</b><span>确认职责与团队</span></label></div></div></div>
+
+      <section id="chatMaterialSettings" class="chat-material-settings"><strong id="chatMaterialTitle" hidden>回复素材（当前会话）</strong><p id="chatMaterialContext" class="field-help">请在当前 BOSS 聊天页选中招聘方。</p><div id="chatMaterialHost" hidden></div></section>
+      <div id="handoffCard"><div class="section-title-row"><h2>最近 AI 操作</h2><span id="autoReplyOperationCount" class="run-record-status">0 项</span></div><div id="operationsTools"><div id="autoReplyOperationList" class="run-record-list" aria-live="polite"><div class="empty-inline">启用后等待 BOSS 聊天页的新消息；历史消息不会自动补回复。</div></div></div></div>
+    </div>
+  </section>
+  </div>
+
+  <div class="workspace-pane" id="filtersPane" role="tabpanel" aria-labelledby="workspaceTabFilters" hidden>
+  <section class="card config-card schedule-filter-card" data-section="search" id="searchFilterCard">
+    <button type="button" class="card-h open" data-toggle="cfg" aria-expanded="true" aria-controls="cfg"><span>高级筛选</span><span class="card-head-actions"><span id="searchSectionStatus" class="section-summary">0 项筛选</span><span id="resumeSectionStatus" class="resume-section-status state-empty">匹配未准备</span><span class="chev">▾</span></span></button>
+    <div class="card-b" id="cfg">
+      <div class="config-group"><h2>岗位条件</h2><fieldset class="salary-fields"><legend>月薪范围（K，1K = 1000 元）</legend><div class="salary-inputs"><div><label for="salaryMin">最低月薪</label><input id="salaryMin" type="number" min="0" step="any" inputmode="decimal" placeholder="不限" aria-describedby="salaryHelp salaryError"></div><div><label for="salaryMax">最高月薪</label><input id="salaryMax" type="number" min="0" step="any" inputmode="decimal" placeholder="不限" aria-describedby="salaryHelp salaryError"></div></div><label for="salaryMode">匹配方式</label><select id="salaryMode"><option value="overlap">有重叠即可（保留谈薪空间）</option><option value="within">完全在范围内（严格匹配）</option></select><p id="salaryHelp" class="field-help">可只填一端，两端留空即不限。面议或无法识别的薪资会保留并标注“薪资待确认”。修改后下次收集生效，不会重筛已有列表。</p><p id="salaryError" class="salary-error" role="status" aria-live="polite" hidden></p></fieldset><label for="welfare">福利要求</label><input type="text" id="welfare" placeholder="如：双休、五险一金、不加班"><p class="field-help">匹配任意一项即可通过（OR）</p></div>
+      <fieldset class="work-condition-fields"><legend>工作时间与休息</legend><label class="work-weekend"><input id="requireWeekends" type="checkbox">要求双休</label><label for="overtimePreference">加班接受程度</label><select id="overtimePreference"><option value="">不限</option><option value="none">不接受加班</option><option value="occasional">可接受偶尔加班</option></select><div class="salary-inputs"><div><label for="workStartAfter">上班不早于</label><input id="workStartAfter" type="time"></div><div><label for="workEndBefore">下班不晚于</label><input id="workEndBefore" type="time"></div></div><p class="field-help">时间可只填一端。仅明确不符合才排除，未说明或资料冲突时保留；启用后由这些条件判断对应的“双休／不加班／偶尔加班”，其他福利仍按任意一项匹配。</p></fieldset>
+      <div class="config-group recruiter-filters"><h2>招聘者与排序</h2><div class="recruiter-condition-group"><div class="toggle-row compact"><span><b>排除猎头/代招岗位</b><small>根据平台标记、招聘者身份和匿名代招信息自动识别</small></span><label class="switch"><input type="checkbox" id="excludeHeadhunters" checked><span class="slider"></span></label></div><label>招聘者活跃状态</label><div class="chip-group" id="activityChips"><button type="button" class="chip" data-val="不限" aria-pressed="false">不限</button><button type="button" class="chip" data-val="在线" aria-pressed="false">在线</button><button type="button" class="chip" data-val="刚刚活跃" aria-pressed="false">刚刚活跃</button><button type="button" class="chip" data-val="今日活跃" aria-pressed="false">今日活跃</button><button type="button" class="chip" data-val="3日内活跃" aria-pressed="false">3日内</button><button type="button" class="chip" data-val="本周活跃" aria-pressed="false">本周</button><button type="button" class="chip" data-val="2周内活跃" aria-pressed="false">2周内</button></div><div id="inactiveDaysGroup"><label for="hrInactiveDays">最长未活跃天数</label><input type="number" id="hrInactiveDays" value="14" min="0" max="90"></div></div><div class="config-group" id="resumeCfg"><div class="toggle-row compact"><span><b>简历关键词辅助排序</b><small>仅影响排序，不按低分淘汰岗位</small></span><label class="switch"><input type="checkbox" id="useResumeMatch" checked><span class="slider"></span></label></div><div id="resumeMatchConfig"><label for="jobDirection">方向偏好（选填）</label><input type="text" id="jobDirection" placeholder="如 数据运营，多个方向用逗号分隔"><p class="field-help">只在本次搜索范围内优先安排，随常用方案保存。同等匹配时优先已选活跃状态。</p><p class="field-help">适配判断与招呼语一次生成，不增加确认步骤。</p></div><p id="resumeMatchHint" class="field-help">投递前结合完整 JD 与个人资料判断</p></div>
+      </div>
+      <section class="filter-exclusion-settings"><h3>排除规则</h3><div class="filter-exclusions"><div><label for="blacklist">公司黑名单</label><textarea id="blacklist" rows="3" placeholder="一行一个公司名，支持模糊匹配"></textarea></div><div><label for="dealBreakers">岗位名 / 公司名否决词</label><textarea id="dealBreakers" rows="2" placeholder="岗位名或公司名命中即跳过，一行一个"></textarea><label for="jdDealBreakers">完整 JD 否决词</label><textarea id="jdDealBreakers" rows="2" aria-describedby="jdDealBreakersHelp" placeholder="一行一个词；留空不启用"></textarea><p class="field-help" id="jdDealBreakersHelp">读取完整 JD 后、建立联系前检查。包含任一词即跳过，英文不区分大小写；按字面匹配，不识别否定句。启用后若 JD 未读取成功，也会跳过。已建立联系的恢复任务沿用原流程。</p></div></div></section>
+    </div>
+  </section>
+  </div>
+
+  <div class="workspace-pane" id="aiPane" role="tabpanel" aria-labelledby="workspaceTabAi" hidden>
+  <section class="card" id="configurationBackupCard"><div class="card-h"><span>本地配置备份</span></div><div class="card-b"><p class="field-help">包含求职设置、常用方案、简历文字与图片、AI 地址和模型及定时计划，不含 API Key 或投递记录。恢复替换该范围内容，定时保持关闭；本轮任务沿用原配置。</p><div class="backup-actions"><button type="button" class="btn-sm" id="exportConfiguration">导出备份</button><button type="button" class="btn-sm" id="importConfiguration">从文件恢复</button><button type="button" class="btn-sm" id="undoConfigurationRestore">撤回最近恢复</button></div><input id="configurationBackupFile" type="file" accept=".json,application/json" hidden><p class="field-help" id="configurationBackupStatus" role="status" aria-live="polite">恢复前自动保留一份原配置供撤回。</p></div></section>
+  <section class="card config-card" data-section="ai" id="aiServiceCard">
+    <button type="button" class="card-h open" data-toggle="aiCfg" aria-expanded="true" aria-controls="aiCfg"><span>AI 服务</span><span class="card-head-actions"><span id="aiSectionStatus" class="section-summary">正在检测</span><span class="chev">▾</span></span></button>
+    <div class="card-b" id="aiCfg">
+      <p class="field-help">招呼语、岗位分析和招聘对话由扩展直接调用以下 AI 服务。桌面端仅用于可选的简历同步。</p>
+      <div id="directApiConfig"><label>供应商</label><div class="preset-row"><button type="button" class="preset-btn" data-provider="deepseek" data-url="https://api.deepseek.com/v1/chat/completions" data-model="deepseek-v4-flash">DeepSeek</button><button type="button" class="preset-btn" data-provider="openai" data-url="https://api.openai.com/v1/chat/completions" data-model="gpt-5.6-luna">OpenAI</button><button type="button" class="preset-btn" data-provider="siliconflow" data-url="https://api.siliconflow.cn/v1/chat/completions" data-model="deepseek-ai/DeepSeek-V4-Flash">硅基流动</button></div><label for="aiApiKey">API Key</label><div class="input-eye-wrapper"><input type="password" id="aiApiKey" autocomplete="off" placeholder="输入 API Key"><button type="button" class="eye-btn" id="toggleApiKey" title="显示或隐藏 API Key">显示</button></div><label for="aiModelSelect">模型</label><select id="aiModelSelect"><option value="">选择模型</option></select><div id="aiModelCustomField" hidden><label for="aiModelCustom">自定义模型 ID</label><input type="text" id="aiModelCustom" autocomplete="off" placeholder="填写服务商提供的完整模型 ID"></div><div class="preset-row"><button type="button" class="preset-btn" id="refreshModelsBtn">获取账号模型</button><span id="modelListStatus" role="status"></span></div><details class="advanced-settings"><summary>高级连接设置</summary><label for="aiApiUrl">API URL</label><input type="text" id="aiApiUrl" placeholder="https://api.deepseek.com/v1/chat/completions"></details></div>
+      <div class="connection-test"><button type="button" class="btn-sm" id="testAiBtn">测试连接</button><button type="button" class="btn-sm" id="testNetworkBtn" aria-describedby="networkTestHelp">测试联网查询</button><span id="aiTestStatus" role="status" aria-live="polite">尚未测试</span></div>
+      <p class="field-help" id="networkTestHelp">仅查询 NASA 公开公告，使用当前 AI 配置，可能产生模型或渠道查询用量。来源读取受当前浏览器权限限制。</p>
+      <div class="network-test-result"><p class="field-help" id="networkTestStatus" role="status" aria-live="polite">联网查询：未测试</p><div id="networkTestDetails"></div></div>
+      <details class="advanced-settings debug-workbench" id="greetingPreviewPanel">
+        <summary>完整 JD 招呼语预览（不发送）</summary>
+        <p class="field-help">使用当前简历、补充说明、自定义招呼语要求和 AI 配置，按正式投递策略生成。仅展示结果，不建立联系或发送消息。</p>
+        <label for="greetingPreviewName">岗位名称 <em>必填</em></label><input id="greetingPreviewName" type="text">
+        <label for="greetingPreviewCompany">公司（可选）</label><input id="greetingPreviewCompany" type="text">
+        <label for="greetingPreviewJd">完整 JD <em>必填</em></label><textarea id="greetingPreviewJd" rows="7" placeholder="粘贴岗位职责、任职要求等完整正文"></textarea>
+        <div class="debug-actions"><button type="button" class="btn-sm" id="runGreetingPreview">生成预览（不发送）</button><span id="greetingPreviewStatus" class="field-help" role="status" aria-live="polite">等待输入</span></div>
+        <div id="greetingPreviewResult" class="debug-result" hidden><div id="greetingPreviewBody" class="debug-reply"></div><p id="greetingPreviewReferences" class="field-help" hidden></p><p id="greetingPreviewMeta" class="field-help"></p></div>
+      </details>
+      <details class="advanced-settings debug-workbench" id="aiReplyDebugPanel"><summary>AI 回复模拟调试</summary><label for="debugPositionName">模拟岗位</label><input type="text" id="debugPositionName" placeholder="如：后端工程师"><label for="debugTranscript">最近对话（可选）</label><textarea id="debugTranscript" rows="3"></textarea><label for="debugHrMessage">本轮 HR 消息 <em>必填</em></label><textarea id="debugHrMessage" rows="2"></textarea><div class="debug-actions"><button type="button" class="btn-sm" id="runReplyDebug">运行模拟</button><span id="replyDebugStatus" class="field-help" role="status" aria-live="polite">等待输入</span></div><div id="replyDebugResult" class="debug-result" hidden><div class="debug-summary"><strong id="debugAction">—</strong><span id="debugMeta">—</span></div><div id="debugReply" class="debug-reply"></div><div id="debugReason" class="field-help"></div><details><summary>查看 Prompt 与模型原始输出</summary><pre id="debugRawDetails"></pre></details></div></details>
+    </div>
+  </section>
+  </div>
+
+  <div class="workspace-pane" id="logsPane" role="tabpanel" aria-labelledby="workspaceTabLogs" hidden>
+  <section class="card" id="testRecordingCard">
+    <div class="test-record-head">
+      <strong>测试记录</strong><span id="testRecordStatus">未开启</span>
+      <button type="button" class="btn-sm" id="testStart">开始记录</button>
+      <button type="button" class="btn-sm" id="testMark" hidden>标记此刻有问题</button>
+      <button type="button" class="btn-sm" id="testStop" hidden>结束并导出</button>
+      <button type="button" class="btn-sm" id="testExport" hidden>重新导出</button>
+    </div>
+    <p>仅在本次浏览器会话内记录 BOSS 页面的操作类别和投递步骤，最多 20,000 条。无输入原文，仅本地导出 JSON。新记录会替换上次记录。</p>
+    <p id="testRecordHint" role="status"></p>
+  </section>
+  <section class="card" id="runtimeLogCard"><div class="card-h"><span>运行记录</span></div><div class="card-b runtime-log-shell" id="runtimeLogBody">
+    <div class="log-toolbar" id="runtimeLogTools">
+      <div class="log-view-switch" role="group" aria-label="日志视图"><button type="button" id="runtimeLogProcess" aria-pressed="true" aria-controls="runtimeLogList">运行过程</button><button type="button" id="runtimeLogTechnical" aria-pressed="false" aria-controls="runtimeLogList">技术详情</button></div>
+      <div class="log-actions"><button type="button" class="mini-btn" id="copyLog">复制完整记录</button><button type="button" class="mini-btn" id="clearLog">清空</button></div>
+    </div>
+    <p id="runtimeLogEmpty" class="field-help" role="status">暂无运行记录。</p><div class="log" id="runtimeLogList" role="log" aria-label="运行记录" aria-live="polite" hidden></div></div></section>
+  </div>
+  </div>
+<section class="card workspace-pane" id="runDetailsCard" role="tabpanel" aria-labelledby="workspaceTabDelivery" hidden><div class="card-h"><span id="runDetailsHeading">投递信息</span><button type="button" class="mini-btn" id="clearRunView" aria-describedby="clearRunViewStatus" disabled>清空本轮记录</button></div><div class="card-b">
+      <p id="clearRunViewStatus" class="field-help" role="status" aria-live="polite">正在读取运行状态…</p>
+      <button class="btn-sm" id="resultLogs">查看日志</button>
+      <div id="filterFunnel" class="filter-funnel" hidden></div>
+      <section id="runResultDetails" class="run-result-details" aria-labelledby="runResultSummary">
+        <h3 id="runResultSummary">本轮结果</h3>
+        <div class="run-overview"><p id="runOverviewStatus" role="status" aria-live="polite">暂无本轮记录</p><p id="runOverviewReasons" class="field-help"></p></div>
+        <div class="run-result-toolbar"><span id="runResultNextAction" role="status" aria-live="polite"></span><button type="button" class="btn-sm" id="retryFailedDeliveries" hidden>只重试明确失败项</button></div>
+        <div id="runResultCategories" class="run-result-categories" role="group" aria-label="按投递结果查看">
+          <button type="button" id="runResultCategory_succeeded" aria-pressed="true" aria-controls="runResultList"><span>成功</span><b>0</b></button>
+          <button type="button" id="runResultCategory_filtered" aria-pressed="false" aria-controls="runResultList"><span>筛选排除</span><b>0</b></button>
+          <button type="button" id="runResultCategory_skipped" aria-pressed="false" aria-controls="runResultList"><span>跳过</span><b>0</b></button>
+          <button type="button" id="runResultCategory_failed" aria-pressed="false" aria-controls="runResultList"><span>失败</span><b>0</b></button>
+          <button type="button" id="runResultCategory_uncertain" aria-pressed="false" aria-controls="runResultList"><span>待确认</span><b>0</b></button>
+          <button type="button" id="runResultCategory_pending" aria-pressed="false" aria-controls="runResultList"><span>未完成</span><b>0</b></button>
+        </div>
+        <div id="runFilterReasons" class="run-filter-reasons" role="group" aria-label="筛选排除原因" hidden></div>
+          <div class="run-result-list-heading"><h4 id="runResultCategoryHeading">成功 · 0 个</h4><span id="runResultRange" role="status" aria-live="polite">0 个岗位</span></div>
+        <div id="runResultList" class="run-result-list" role="region" aria-labelledby="runResultCategoryHeading"><p class="run-result-empty">暂无投递结果。</p></div>
+        <nav class="run-result-pagination" aria-label="岗位列表分页"><button type="button" class="mini-btn" id="runResultPrevious" disabled>上一页</button><span id="runResultPage">暂无可翻页记录</span><button type="button" class="mini-btn" id="runResultNext" disabled>下一页</button></nav>
+      </section>
+</div>
+  <section class="job-history" aria-labelledby="jobHistoryTitle"><h3 id="jobHistoryTitle">日／周投递记录</h3>
+    <div class="workflow-controls history-range-controls"><label>统计范围<select id="jobHistoryMode"><option value="day">按日</option><option value="week">按周（周一至周日）</option></select></label><label>日期（北京时间）<input type="date" id="jobHistoryDate"></label><button type="button" class="btn-sm" id="refreshJobHistory">刷新记录</button></div>
+    <p class="field-help" id="jobHistoryCoverage"></p><p id="jobHistoryStatus" class="field-help" role="status" aria-live="polite">正在读取历史…</p><p id="jobHistoryMetrics"></p><p id="jobHistoryRunMetrics"></p>
+    <div class="job-history-columns"><div class="history-column actual-success"><div class="workflow-controls"><h4>实际成功明细（按成功日）</h4><button type="button" class="btn-sm" id="exportJobSuccesses" disabled>导出成功明细 CSV</button></div><div id="jobHistorySuccesses" class="history-record-list"></div>
+    </div><div class="history-column run-summary"><div class="workflow-controls"><h4>轮次汇总（按开始日）</h4><button type="button" class="btn-sm" id="exportJobRuns" disabled>导出轮次汇总 CSV</button></div><div id="jobHistoryRuns" class="history-record-list"></div></div></div>
+    <details id="jobHistoryIncomplete" hidden><summary>日期或身份缺失的历史</summary><p class="field-help">日期缺失的记录不计入精确日／周成功数；迁移时间不作为成功时间。</p><div id="jobHistoryUndated"></div></details>
+  </section>
+</section>
+  </div>
+</main>
+<div id="scheduleStartToast" class="panel-toast" role="status" aria-live="assertive" aria-hidden="true"><strong id="scheduleStartToastTitle">定时计划已开始</strong><span id="scheduleStartToastDetail">正在启动岗位任务</span></div>
+<div class="footer">© 2026 Boss 海投助手</div>
+<script src="selectors.js"></script><script src="job-details.js"></script><script src="delivery-history.js"></script><script src="salary-policy.js"></script><script src="ai-response-adapter.js"></script><script src="greeting-policy.js"></script><script src="desktop-bridge.js"></script><script src="auto-reply-policy.js"></script><script src="send-policy.js"></script><script src="extension-schedule.js"></script><script src="run-funnel.js"></script><script src="delivery-ui-state.js"></script><script src="chat-assistant-panel.js"></script><script src="sidepanel.js"></script><script src="network-query-test.js"></script>
+</body></html>
